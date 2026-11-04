@@ -1,13 +1,32 @@
 // @ts-check
 
-import mdx from '@astrojs/mdx';
+import node from '@astrojs/node';
+import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+import emdash, { local } from 'emdash/astro';
+import { postgres } from 'emdash/db';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://example.com',
-	integrations: [mdx(), sitemap()],
+	site: 'https://michaelvg.dev',
+	output: 'server',
+	adapter: node({ mode: 'standalone' }),
+	integrations: [
+		sitemap(),
+		// EmDash's admin UI is a React app.
+		react(),
+		emdash({
+			// EmDash bakes this config into the build output, so it must not contain
+			// credentials. With no connection options, `pg` reads PGHOST, PGPORT,
+			// PGUSER, PGPASSWORD and PGDATABASE from the environment at runtime.
+			database: postgres({}),
+			storage: local({
+				directory: './data/uploads',
+				baseUrl: '/_emdash/api/media/file',
+			}),
+		}),
+	],
 	fonts: [
 		{
 			provider: fontProviders.local(),

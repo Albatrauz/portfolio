@@ -1,15 +1,19 @@
 ---
-import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { getEmDashCollection } from 'emdash';
+import { Image } from 'emdash/ui';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const { entries: posts, error } = await getEmDashCollection('posts', {
+	orderBy: { pub_date: 'desc' },
+});
+if (error) {
+	console.error('Failed to load posts:', error);
+	return new Response('Unable to load posts', { status: 500 });
+}
 ---
 
 <!doctype html>
@@ -95,12 +99,12 @@ const posts = (await getCollection('blog')).sort(
 						posts.map((post) => (
 							<li>
 								<a href={`/blog/${post.id}/`}>
-									{post.data.heroImage && (
-										<Image width={720} height={360} src={post.data.heroImage} alt="" />
+									{post.data.hero_image && (
+										<Image image={post.data.hero_image} width={720} height={360} />
 									)}
 									<h4 class="title">{post.data.title}</h4>
 									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
+										<FormattedDate date={new Date(post.data.pub_date)} />
 									</p>
 								</a>
 							</li>

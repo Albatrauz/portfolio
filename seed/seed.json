@@ -1,0 +1,26 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "meta": {
+    "name": "Portfolio",
+    "description": "Blog posts"
+  },
+  "collections": [
+    {
+      "slug": "posts",
+      "label": "Posts",
+      "labelSingular": "Post",
+      "supports": ["drafts", "revisions", "seo"],
+      "urlPattern": "/blog/{slug}",
+      "dateField": "pub_date",
+      "fields": [
+        { "slug": "title", "label": "Title", "type": "string", "required": true },
+        { "slug": "description", "label": "Description", "type": "text", "required": true },
+        { "slug": "pub_date", "label": "Publication date", "type": "datetime", "required": true, "indexed": true },
+        { "slug": "updated_date", "label": "Last updated", "type": "datetime" },
+        { "slug": "hero_image", "label": "Hero image", "type": "image" },
+        { "slug": "content", "label": "Content", "type": "portableText" }
+      ]
+    }
+  ]
+}

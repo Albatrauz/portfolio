@@ -1,0 +1,26 @@
+---
+import { decodeSlug, getEmDashEntry } from 'emdash';
+import { Image, PortableText } from 'emdash/ui';
+import BlogPost from '../../layouts/BlogPost.astro';
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite('/404');
+const { entry: post, error } = await getEmDashEntry('posts', slug);
+if (error) {
+	console.error('Failed to load post:', error);
+	return new Response('Unable to load post', { status: 500 });
+}
+if (!post) return Astro.rewrite('/404');
+
+const { title, description, pub_date, updated_date, hero_image, content } = post.data;
+---
+
+<BlogPost
+	title={title}
+	description={description}
+	pubDate={new Date(pub_date)}
+	updatedDate={updated_date ? new Date(updated_date) : undefined}
+>
+	{hero_image && <Image slot="hero" image={hero_image} width={1020} height={510} priority />}
+	<PortableText value={content} />
+</BlogPost>

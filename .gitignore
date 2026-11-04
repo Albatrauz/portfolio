@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# EmDash local media and generated migration manifest
+data/
+.emdash/migrations.json
