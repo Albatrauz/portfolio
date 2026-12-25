@@ -8,17 +8,18 @@ export async function GET(context) {
 	});
 	if (error) {
 		console.error('Failed to load posts for RSS:', error);
-		return new Response('Unable to load posts', { status: 500 });
+		return new Response('Feed kan niet geladen worden', { status: 500 });
 	}
 	return rss({
 		title: SITE_TITLE,
 		description: SITE_DESCRIPTION,
 		site: context.site,
+		trailingSlash: false,
 		items: posts.map((post) => ({
 			title: post.data.title,
 			description: post.data.description,
 			pubDate: new Date(post.data.pub_date),
-			link: `/blog/${post.id}/`,
+			link: `/blog/${post.id}`,
 		})),
 	});
 }

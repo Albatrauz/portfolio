@@ -4,14 +4,10 @@ interface Props {
 }
 
 const { date } = Astro.props;
+const label = new Intl.DateTimeFormat('nl-NL', {
+	dateStyle: 'long',
+	timeZone: 'Europe/Amsterdam',
+}).format(date);
 ---
 
-<time datetime={date.toISOString()}>
-	{
-		date.toLocaleDateString('en-us', {
-			year: 'numeric',
-			month: 'short',
-			day: 'numeric',
-		})
-	}
-</time>
+<time datetime={date.toISOString()}>{label}</time>

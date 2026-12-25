@@ -1,49 +1,118 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import FormattedDate from '../components/FormattedDate.astro';
+import Moon from '../components/Moon.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { GITHUB_URL } from '../consts';
+import Base from '../layouts/Base.astro';
+import { getPosts, getProjects } from '../lib/content';
+
+const [projects, { entries: posts, error }] = await Promise.all([getProjects(3), getPosts(3)]);
+if (error) console.error('Failed to load posts:', error);
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
+<Base>
+	<section class="hero band">
+		<div class="intro">
+			<h1>Michael van&nbsp;Gorkum</h1>
 			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This template
-				serves as a lightweight, minimally-styled starting point for anyone looking to build a personal
-				website, blog, or portfolio with Astro.
+				Ontwikkelaar bij RB-Media. In mijn eigen tijd bouw ik games in Three.js, apps in Nuxt en tools
+				voor mijn editor.
 			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Write blog posts in the EmDash admin at <a href="/_emdash/admin">/_emdash/admin</a></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to
-				<a href="https://docs.astro.build/">read the docs</a>
-				or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a>
-				by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+			<div class="actions">
+				<a class="button" href="/projecten">Bekijk projecten</a>
+				<a href={GITHUB_URL}>GitHub</a>
+			</div>
+		</div>
+		<Moon />
+	</section>
+
+	{
+		projects.length > 0 && (
+			<section class="band" aria-labelledby="projecten">
+				<h2 id="projecten" class="section-title">
+					Projecten
+				</h2>
+				<ProjectList projects={projects} heading="h3" />
+			</section>
+		)
+	}
+
+	{
+		posts.length > 0 && (
+			<section class="band" aria-labelledby="blog">
+				<h2 id="blog" class="section-title">
+					Laatst geschreven
+				</h2>
+				<ul class="posts">
+					{posts.map((post) => (
+						<li>
+							<h3>
+								<a href={`/blog/${post.id}`}>{post.data.title}</a>
+							</h3>
+							<p>{post.data.description}</p>
+							<p class="muted">
+								<FormattedDate date={new Date(post.data.pub_date)} />
+							</p>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+</Base>
+
+<style>
+	.hero {
+		display: grid;
+		grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+		align-items: center;
+		gap: 2rem;
+		padding: clamp(2rem, 5vw, 4rem) var(--gutter);
+	}
+	.intro {
+		container-type: inline-size;
+	}
+	/* "van Gorkum" is about 6.8em wide and has to fit on one line. */
+	h1 {
+		margin: 0;
+		font-size: min(14cqi, 7rem);
+		line-height: 0.98;
+	}
+	.intro p {
+		max-width: 34rem;
+		margin: 1.75rem 0 2.25rem;
+		font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem 1.75rem;
+	}
+	.posts {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+		gap: 2.5rem 3rem;
+		margin: 0;
+		padding: 1rem var(--gutter) 3.5rem;
+		list-style: none;
+	}
+	.posts h3 {
+		margin: 0 0 0.5rem;
+		font-size: 1.625rem;
+	}
+	.posts h3 a {
+		text-decoration: none;
+	}
+	.posts h3 a:hover {
+		color: var(--moon);
+	}
+	.posts p {
+		margin: 0 0 0.5rem;
+	}
+	@media (max-width: 48rem) {
+		.hero {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

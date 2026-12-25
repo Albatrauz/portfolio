@@ -1,0 +1,165 @@
+---
+import { getMoon } from '../lib/moon';
+
+const { angle, lit, name } = getMoon();
+---
+
+<figure>
+	<canvas data-angle={angle} role="img" aria-label={`De maan van vandaag: ${name}`}></canvas>
+	<figcaption>De maan van vandaag: {name}, {lit}% verlicht</figcaption>
+</figure>
+
+<style>
+	figure {
+		width: min(100%, 32rem);
+		margin: 0 auto;
+	}
+	/* Without WebGL this plain disc stays visible. */
+	canvas {
+		display: block;
+		width: 100%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: radial-gradient(circle at 60% 40%, #d9d4c0, #8f8d88 65%, #55565c);
+	}
+	canvas[data-ready] {
+		border-radius: 0;
+		background: none;
+	}
+	figcaption {
+		margin-top: 0.75rem;
+		color: var(--muted);
+		font-size: 1rem;
+		text-align: center;
+	}
+</style>
+
+<script>
+	const vertex = `attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
+
+	const fragment = `
+precision highp float;
+uniform float size, angle;
+uniform vec2 tilt;
+
+float hash(vec3 p) {
+	p = fract(p * .3183099 + .1);
+	p *= 17.;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float noise(vec3 x) {
+	vec3 i = floor(x), f = fract(x);
+	f = f * f * (3. - 2. * f);
+	return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+		mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) {
+	float v = 0., a = .5;
+	for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 7.1; a *= .5; }
+	return v;
+}
+// Bowl with a raised rim around the nearest random centre.
+float craters(vec3 p) {
+	vec3 i = floor(p), f = fract(p);
+	float h = 0.;
+	for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
+		vec3 g = vec3(x, y, z);
+		vec3 c = vec3(hash(i + g), hash(i + g + 31.7), hash(i + g + 71.3));
+		float s = hash(i + g + 113.1);
+		float r = .06 + .36 * s * s * s;
+		float d = length(g + c - f) / r;
+		h += r * (smoothstep(.55, 1., d) * (1. - smoothstep(1., 1.5, d)) - .9 * (1. - smoothstep(0., .9, d)));
+	}
+	return h;
+}
+float height(vec3 p) {
+	return craters(p * 2.2) * .3 + craters(p * 5. + 4.) * .16 + craters(p * 11. + 9.) * .08 + craters(p * 23. + 2.) * .035 + fbm(p * 8.) * .07;
+}
+void main() {
+	vec2 uv = (gl_FragCoord.xy / size * 2. - 1.) * 1.02;
+	float r2 = dot(uv, uv);
+	float edge = 1. - smoothstep(1. - 5. / size, 1., sqrt(r2));
+	if (edge <= 0.) { gl_FragColor = vec4(0.); return; }
+	vec3 n = vec3(uv, sqrt(max(0., 1. - r2)));
+
+	float cx = cos(tilt.x), sx = sin(tilt.x), cy = cos(tilt.y), sy = sin(tilt.y);
+	mat3 turn = mat3(cx, 0., -sx, 0., 1., 0., sx, 0., cx) * mat3(1., 0., 0., 0., cy, sy, 0., -sy, cy);
+	vec3 p = turn * n + 3.;
+
+	float e = .006, h = height(p);
+	vec3 slope = vec3(height(p + turn * vec3(e,0,0)) - h, height(p + turn * vec3(0,e,0)) - h, height(p + turn * vec3(0,0,e)) - h) / e;
+	vec3 bump = normalize(n - .42 * (slope - dot(slope, n) * n));
+
+	vec3 light = normalize(vec3(sin(angle), .12, -cos(angle)));
+	float day = smoothstep(-.06, .3, dot(n, light)) * (.42 + .62 * max(0., dot(bump, light)));
+	float maria = smoothstep(.44, .6, fbm(p * 1.5 + 2.3));
+	vec3 rock = mix(vec3(.9, .87, .78), vec3(.42, .42, .45), maria * .85) * (.8 + .4 * fbm(p * 12.)) * (1. + h * .9);
+	vec3 color = rock * (day * 1.08 + .035 * vec3(.7, .85, 1.2));
+	gl_FragColor = vec4(color, 1.) * edge;
+}`;
+
+	function start(canvas: HTMLCanvasElement) {
+		const gl = canvas.getContext('webgl', { alpha: true, antialias: false });
+		if (!gl) return;
+		const program = gl.createProgram();
+		for (const [type, source] of [
+			[gl.VERTEX_SHADER, vertex],
+			[gl.FRAGMENT_SHADER, fragment],
+		] as const) {
+			const shader = gl.createShader(type)!;
+			gl.shaderSource(shader, source);
+			gl.compileShader(shader);
+			gl.attachShader(program, shader);
+		}
+		gl.linkProgram(program);
+		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+		gl.useProgram(program);
+		gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+		const position = gl.getAttribLocation(program, 'p');
+		gl.enableVertexAttribArray(position);
+		gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+		const uniform = (name: string) => gl.getUniformLocation(program, name);
+		const size = uniform('size');
+		const tilt = uniform('tilt');
+		gl.uniform1f(uniform('angle'), Number(canvas.dataset.angle));
+
+		const now = [0, 0];
+		const goal = [0, 0];
+		let frame = 0;
+		function draw() {
+			frame = 0;
+			let moving = false;
+			for (const i of [0, 1]) {
+				now[i] += (goal[i] - now[i]) * 0.08;
+				moving ||= Math.abs(goal[i] - now[i]) > 0.001;
+			}
+			gl!.uniform2f(tilt, now[0], now[1]);
+			gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+			if (moving) request();
+		}
+		function request() {
+			frame ||= requestAnimationFrame(draw);
+		}
+
+		new ResizeObserver(() => {
+			const pixels = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2));
+			canvas.width = canvas.height = pixels;
+			gl.viewport(0, 0, pixels, pixels);
+			gl.uniform1f(size, pixels);
+			request();
+		}).observe(canvas);
+		canvas.dataset.ready = '';
+
+		// The moon turns a little towards the pointer and only renders while it moves.
+		const canHover = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+		canvas.closest('section')?.addEventListener('pointermove', (event) => {
+			if (!canHover.matches) return;
+			goal[0] = (0.5 - event.clientX / innerWidth) * 0.5;
+			goal[1] = (0.5 - event.clientY / innerHeight) * 0.3;
+			request();
+		});
+	}
+
+	document.querySelectorAll<HTMLCanvasElement>('canvas[data-angle]').forEach(start);
+</script>

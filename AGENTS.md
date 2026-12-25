@@ -2,7 +2,7 @@
 
 ## Stack
 
-Astro 7, server-rendered met `@astrojs/node`. Blog uit [EmDash](https://docs.emdashcms.com) (collectie `posts`) op PostgreSQL; contentmodel in `seed/seed.json`. Gedeployed via Coolify op https://michaelvg.dev.
+Astro 7, server-rendered met `@astrojs/node`. Projecten en blog uit [EmDash](https://docs.emdashcms.com) (collecties `projects` en `posts`) op PostgreSQL; contentmodel in `seed/seed.json`. Gedeployed via Coolify op https://michaelvg.dev.
 
 ## Dev-server
 

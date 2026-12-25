@@ -1,0 +1,21 @@
+---
+import ProjectList from '../../components/ProjectList.astro';
+import Base from '../../layouts/Base.astro';
+import { getProjects } from '../../lib/content';
+
+const projects = await getProjects();
+---
+
+<Base title="Projecten" description="Games, apps en tools die Michael van Gorkum bouwt.">
+	<header class="page-header band">
+		<h1>Projecten</h1>
+		{projects.length === 0 && <p>Hier staan nog geen projecten.</p>}
+	</header>
+	{
+		projects.length > 0 && (
+			<section class="band" aria-label="Alle projecten">
+				<ProjectList projects={projects} />
+			</section>
+		)
+	}
+</Base>

@@ -1,118 +1,63 @@
 ---
-import { getEmDashCollection } from 'emdash';
 import { Image } from 'emdash/ui';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/content';
 
-const { entries: posts, error } = await getEmDashCollection('posts', {
-	orderBy: { pub_date: 'desc' },
-});
+const { entries: posts, error } = await getPosts();
 if (error) {
 	console.error('Failed to load posts:', error);
-	return new Response('Unable to load posts', { status: 500 });
+	return new Response('Blog kan niet geladen worden', { status: 500 });
 }
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<section>
-				<ul>
-					{
-						posts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									{post.data.hero_image && (
-										<Image image={post.data.hero_image} width={720} height={360} />
-									)}
-									<h4 class="title">{post.data.title}</h4>
-									<p class="date">
-										<FormattedDate date={new Date(post.data.pub_date)} />
-									</p>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</section>
-		</main>
-		<Footer />
-	</body>
-</html>
+<Base title="Blog" description="Wat Michael van Gorkum schrijft over bouwen voor het web.">
+	<header class="page-header band">
+		<h1>Blog</h1>
+		{posts.length === 0 && <p>Hier staan nog geen artikelen.</p>}
+	</header>
+	{
+		posts.map((post) => (
+			<article class="band">
+				<p class="muted">
+					<FormattedDate date={new Date(post.data.pub_date)} />
+				</p>
+				<div>
+					<h2>
+						<a href={`/blog/${post.id}`}>{post.data.title}</a>
+					</h2>
+					<p>{post.data.description}</p>
+				</div>
+				{post.data.hero_image && <Image image={post.data.hero_image} width={480} height={320} />}
+			</article>
+		))
+	}
+</Base>
+
+<style>
+	article {
+		display: grid;
+		grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 15rem);
+		gap: 0.75rem 2.5rem;
+		align-items: baseline;
+		padding: 2.5rem var(--gutter);
+	}
+	article p {
+		margin: 0;
+	}
+	h2 {
+		margin: 0 0 0.5rem;
+		font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
+	}
+	h2 a {
+		text-decoration: none;
+	}
+	h2 a:hover {
+		color: var(--moon);
+	}
+	@media (max-width: 48rem) {
+		article {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>
