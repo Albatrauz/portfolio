@@ -1,0 +1,102 @@
+---
+import { decodeSlug, getEmDashEntry, getSeoMeta } from 'emdash';
+import { Image, PortableText } from 'emdash/ui';
+import Base from '../../layouts/Base.astro';
+import { externalUrl, shareImage } from '../../lib/content';
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite('/404');
+const { entry: project, error } = await getEmDashEntry('projects', slug);
+if (error) {
+	console.error('Failed to load project:', error);
+	return new Response('Project kan niet geladen worden', { status: 500 });
+}
+if (!project) return Astro.rewrite('/404');
+
+const { title, summary, year, stack, cover, content } = project.data;
+const url = externalUrl(project.data.url);
+const repo = externalUrl(project.data.repo);
+const seo = getSeoMeta(project, {
+	siteUrl: Astro.site?.origin,
+	path: `/projecten/${slug}`,
+	defaultDescription: summary,
+	defaultOgImage: shareImage(cover, Astro.site!),
+});
+---
+
+<Base
+	title={seo.ogTitle}
+	description={seo.description ?? summary}
+	image={seo.ogImage ?? undefined}
+	canonical={seo.canonical}
+	robots={seo.robots}
+	content={{ collection: 'projects', id: project.data.id, slug: project.data.slug }}
+>
+	<article>
+		<header class="page-header band">
+			<h1>{title}</h1>
+			<p>{summary}</p>
+		</header>
+		{cover && <Image image={cover} width={1280} height={720} priority />}
+		<div class="body band">
+			<dl>
+				<div>
+					<dt>Jaar</dt>
+					<dd>{year}</dd>
+				</div>
+				<div>
+					<dt>Gebouwd met</dt>
+					<dd>{stack}</dd>
+				</div>
+				{
+					(url || repo) && (
+						<div>
+							<dt>Links</dt>
+							{url && (
+								<dd>
+									<a href={url}>Website</a>
+								</dd>
+							)}
+							{repo && (
+								<dd>
+									<a href={repo}>Broncode</a>
+								</dd>
+							)}
+						</div>
+					)
+				}
+			</dl>
+			<div class="prose">
+				<PortableText value={content} />
+			</div>
+		</div>
+	</article>
+</Base>
+
+<style>
+	.body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		gap: 2.5rem 4rem;
+		padding: 3.5rem var(--gutter) 5rem;
+	}
+	dl {
+		display: grid;
+		align-content: start;
+		gap: 1.5rem;
+		margin: 0;
+	}
+	dt {
+		color: var(--muted);
+		font-size: 1rem;
+	}
+	dd {
+		margin: 0;
+	}
+	@media (max-width: 48rem) {
+		.body {
+			grid-template-columns: minmax(0, 1fr);
+			padding-block: 2.5rem 3.5rem;
+		}
+	}
+</style>

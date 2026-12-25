@@ -1,6 +1,6 @@
 # Portfolio
 
-Persoonlijke portfolio- en blogsite op **Astro 7** met [EmDash](https://docs.emdashcms.com) als CMS. Server-rendered met `@astrojs/node`; content staat in PostgreSQL, geüploade media in `data/uploads`. Draait op https://michaelvg.dev via Coolify.
+Persoonlijke portfolio- en blogsite op **Astro 7** met [EmDash](https://docs.emdashcms.com) als CMS. Server-rendered met `@astrojs/node`; projecten en blog staan in PostgreSQL, geüploade media in `data/uploads`. Draait op https://michaelvg.dev via Coolify.
 
 ## Stack
 
@@ -12,25 +12,35 @@ Persoonlijke portfolio- en blogsite op **Astro 7** met [EmDash](https://docs.emd
 ## Structuur
 
 ```text
-seed/seed.json         # Contentmodel, eenmalig toegepast bij de eerste setup
+seed/seed.json         # Contentmodel en projecten, eenmalig toegepast bij de eerste setup
+scripts/add-projects.mjs  # Zet de projecten op een site die al is ingericht
 src/
   live.config.ts       # Koppelt EmDash aan Astro's content-laag
   pages/
     index.astro
     about.astro
+    404.astro
+    projecten/         # Lijst + [slug] uit EmDash
     blog/              # Lijst + [slug] uit EmDash
     rss.xml.js
-  components/
-  layouts/
-  styles/
+  components/          # o.a. Moon.astro: de maanstand van vandaag in WebGL
+  layouts/Base.astro   # Head, header en footer van elke pagina
+  lib/                 # EmDash-queries en maanberekening
+  styles/global.css    # Kleuren en gedeelde stijlen
 emdash-env.d.ts        # Gegenereerd door de dev-server, niet handmatig aanpassen
-public/
-  fonts/               # o.a. Basteleur (nog niet aangesloten)
+public/                # Favicon en og.png (standaard deelafbeelding)
 ```
 
 ## Contentmodel
 
-Collectie `posts`: `title`, `description`, `pub_date`, `updated_date`, `hero_image`, `content` (Portable Text). Na de setup leeft het model in de database en pas je het aan in de admin.
+- `posts`: `title`, `description`, `pub_date`, `updated_date`, `hero_image`, `content` (Portable Text).
+- `projects`: `title`, `summary`, `year`, `stack`, `position` (volgorde, laagste eerst), `url`, `repo`, `cover`, `content`. De eerste drie staan op de homepage.
+
+Na de setup leeft het model in de database en pas je het aan in de admin. Een bestaande site krijgt `projects` met een API-token van een beheerder (admin: Settings > API Tokens). De projecten komen als concept binnen; publiceer ze in de admin.
+
+```sh
+EMDASH_URL=https://michaelvg.dev EMDASH_TOKEN=ec_pat_... node scripts/add-projects.mjs
+```
 
 ## Lokaal ontwikkelen
 
@@ -61,4 +71,5 @@ De databaseverbinding komt uit de `PG*`-variabelen tijdens runtime, nooit uit `a
 - Persistent volume op `/app/data` voor geüploade media (valt **niet** onder de Postgres-backups).
 - Env: `EMDASH_SITE_URL` (ook als build-variabele), `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`, `EMDASH_ENCRYPTION_KEY`.
 - De setup-wizard moet op het productiedomein gebeuren: passkeys zijn aan het domein gebonden.
+- Maak een databaseback-up vóór een EmDash-update: migraties kunnen niet worden teruggedraaid.
 - Core-migraties draaien automatisch bij het eerste request na een deploy. De build piekt rond 3 GB geheugen.

@@ -3,7 +3,7 @@
   "version": "1",
   "meta": {
     "name": "Portfolio",
-    "description": "Blog posts"
+    "description": "Projecten en blog"
   },
   "collections": [
     {
@@ -21,6 +21,157 @@
         { "slug": "hero_image", "label": "Hero image", "type": "image" },
         { "slug": "content", "label": "Content", "type": "portableText" }
       ]
+    },
+    {
+      "slug": "projects",
+      "label": "Projecten",
+      "labelSingular": "Project",
+      "supports": ["drafts", "revisions", "seo"],
+      "urlPattern": "/projecten/{slug}",
+      "fields": [
+        { "slug": "title", "label": "Titel", "type": "string", "required": true },
+        { "slug": "summary", "label": "Samenvatting", "type": "text", "required": true },
+        { "slug": "year", "label": "Jaar", "type": "string", "required": true },
+        { "slug": "stack", "label": "Gebouwd met", "type": "string", "required": true },
+        { "slug": "position", "label": "Volgorde (laagste eerst)", "type": "integer", "required": true, "indexed": true },
+        { "slug": "url", "label": "Website", "type": "url" },
+        { "slug": "repo", "label": "Broncode", "type": "url" },
+        { "slug": "cover", "label": "Afbeelding", "type": "image" },
+        { "slug": "content", "label": "Beschrijving", "type": "portableText" }
+      ]
     }
-  ]
+  ],
+  "content": {
+    "projects": [
+      {
+        "id": "aldermoor",
+        "slug": "aldermoor",
+        "status": "published",
+        "data": {
+          "title": "Aldermoor",
+          "summary": "Multiplayer-shooter in de browser, in een wereld die je helemaal kapot kunt schieten.",
+          "year": "2026",
+          "stack": "Three.js, Node, WebSockets",
+          "repo": "https://github.com/Albatrauz/aldermoor",
+          "position": 1,
+          "content": [
+            {
+              "_type": "block",
+              "_key": "p1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "p1s",
+                  "text": "Aldermoor is een kleine first-person shooter. Muren, kratten, auto’s en de grond bestaan uit blokjes van 25 centimeter. Elk schot slaat er een echt gat in, en alles wat los komt van de grond stort als puin naar beneden.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "p2",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "p2s",
+                  "text": "Je kunt op elk moment meespelen: een kleine Node-server verbindt alle spelers via WebSockets. Met een account bewaar je je statistieken en kom je op de ranglijst.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "yaft",
+        "slug": "yaft",
+        "status": "published",
+        "data": {
+          "title": "YAFT",
+          "summary": "Houdt bij welk 3D-printfilament je hebt, hoeveel er nog op de rol zit en wat het kostte.",
+          "year": "2026",
+          "stack": "Nuxt, Drizzle, PostgreSQL",
+          "repo": "https://github.com/Albatrauz/yaft",
+          "position": 2,
+          "content": [
+            {
+              "_type": "block",
+              "_key": "p1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "p1s",
+                  "text": "YAFT staat voor Yet Another Filament Tracker en draait op je eigen server. Je legt rollen vast met merk, materiaal, kleur, gewicht en prijs, en kunt daarop zoeken en filteren.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "p2",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "p2s",
+                  "text": "Upload je een STL- of 3MF-model, dan schat YAFT hoeveel materiaal je nodig hebt. Iedere gebruiker ziet alleen de eigen voorraad.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "smarty-voor-zed",
+        "slug": "smarty-voor-zed",
+        "status": "published",
+        "data": {
+          "title": "Smarty voor Zed",
+          "summary": "Ondersteuning voor Smarty-templates in de Zed-editor.",
+          "year": "2026",
+          "stack": "Rust, Tree-sitter",
+          "repo": "https://github.com/Albatrauz/smarty-zed-support",
+          "position": 3,
+          "content": [
+            {
+              "_type": "block",
+              "_key": "p1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "p1s",
+                  "text": "De extensie kleurt Smarty-tags en de HTML, CSS en JavaScript eromheen. Er zitten ongeveer vijftig snippets in, en de language server vult tags aan en waarschuwt voor XSS.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "p2",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "p2s",
+                  "text": "Voor de syntaxis breidde ik een bestaande Tree-sitter-grammatica uit met de operatoren && en ||.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
 }

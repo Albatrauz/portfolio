@@ -1,0 +1,147 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import { createPublicPageContext } from 'emdash/page';
+import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from 'emdash/ui/hooks';
+import { GITHUB_URL, NAV, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+interface Props {
+	title?: string;
+	description?: string;
+	image?: string;
+	robots?: string | null;
+	canonical?: string | null;
+	type?: 'website' | 'article';
+	/** The CMS entry behind this page, so its SEO panel applies. */
+	content?: { collection: string; id: string; slug?: string | null };
+}
+
+const {
+	title,
+	description = SITE_DESCRIPTION,
+	image = new URL('/og.png', Astro.site).href,
+	robots,
+	canonical,
+	type = 'website',
+	content,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+const page = createPublicPageContext({
+	Astro,
+	kind: content ? 'content' : 'custom',
+	pageType: type,
+	title: fullTitle,
+	pageTitle: title ?? SITE_TITLE,
+	description,
+	canonical: canonical ?? new URL(path, Astro.site).href,
+	image,
+	content,
+	seo: { ogImage: image, robots },
+	siteName: SITE_TITLE,
+});
+---
+
+<!doctype html>
+<html lang="nl">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="dark" />
+		<meta name="theme-color" content="#16171d" />
+		<title>{fullTitle}</title>
+		<EmDashHead page={page} />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
+		<Font cssVariable="--font-basteleur" preload={[{ weight: 400 }]} />
+		<Font cssVariable="--font-atkinson" preload={[{ weight: 400 }]} />
+	</head>
+	<body>
+		<EmDashBodyStart page={page} />
+		<a class="skip-link" href="#main">Naar de inhoud</a>
+		<div class="frame">
+			<header class="site-header">
+				<a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>
+					{SITE_TITLE}
+				</a>
+				<nav aria-label="Hoofdmenu">
+					{
+						NAV.map(({ href, label }) => (
+							<a
+								href={href}
+								aria-current={
+									path === href ? 'page' : path.startsWith(`${href}/`) ? 'true' : undefined
+								}
+							>
+								{label}
+							</a>
+						))
+					}
+				</nav>
+			</header>
+			<main id="main">
+				<slot />
+			</main>
+			<footer class="site-footer band">
+				<p>&copy; {new Date().getFullYear()} {SITE_TITLE}</p>
+				<ul>
+					<li><a href={GITHUB_URL} rel="me">GitHub</a></li>
+					<li><a href="/rss.xml">RSS</a></li>
+				</ul>
+			</footer>
+		</div>
+		<EmDashBodyEnd page={page} />
+	</body>
+</html>
+
+<style>
+	.site-header,
+	.site-footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.25rem 2rem;
+		padding: 1rem var(--gutter);
+	}
+	.site-header {
+		min-height: 4.5rem;
+	}
+	.wordmark {
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		text-decoration: none;
+	}
+	nav,
+	.site-footer ul {
+		display: flex;
+		gap: 1.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	nav a,
+	.site-footer a {
+		padding-block: 0.5rem;
+		color: var(--muted);
+		text-decoration: none;
+	}
+	nav a:hover,
+	.site-footer a:hover {
+		color: var(--text);
+	}
+	nav a[aria-current] {
+		color: var(--moon);
+	}
+	.site-footer {
+		padding-block: 2rem;
+		color: var(--muted);
+	}
+	.site-footer p {
+		margin: 0;
+	}
+</style>

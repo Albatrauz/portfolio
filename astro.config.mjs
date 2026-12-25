@@ -30,6 +30,28 @@ export default defineConfig({
 	fonts: [
 		{
 			provider: fontProviders.local(),
+			name: 'Basteleur',
+			cssVariable: '--font-basteleur',
+			fallbacks: ['serif'],
+			options: {
+				variants: [
+					{
+						src: ['./src/assets/fonts/Basteleur-Moonlight.woff2'],
+						weight: 400,
+						style: 'normal',
+						display: 'swap',
+					},
+					{
+						src: ['./src/assets/fonts/Basteleur-Bold.woff2'],
+						weight: 700,
+						style: 'normal',
+						display: 'swap',
+					},
+				],
+			},
+		},
+		{
+			provider: fontProviders.local(),
 			name: 'Atkinson',
 			cssVariable: '--font-atkinson',
 			fallbacks: ['sans-serif'],
